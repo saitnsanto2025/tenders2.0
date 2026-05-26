@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tenders API Fetch</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #222;
+    }
+
+    .tender-card {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .meta {
+      margin: 5px 0;
+      color: #555;
+    }
+
+    a {
+      color: blue;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    #loading {
+      color: #666;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Live Tender Dashboard</h1>
+
+  <div id="loading">Loading tenders...</div>
+
+  <div id="tenders"></div>
+
+  <script>
+    const apiUrl = "https://dhrx9wkc.rpcld.co/webhook/tenders";
+
+    async function fetchTenders() {
+      try {
+        const response = await fetch(apiUrl);
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch data");
+        }
+
+        const result = await response.json();
+
+        console.log(result);
+
+        document.getElementById("loading").style.display = "none";
+
+        const tendersContainer = document.getElementById("tenders");
+
+        result.data.forEach(tender => {
+
+          const tenderCard = document.createElement("div");
+          tenderCard.className = "tender-card";
+
+          tenderCard.innerHTML = `
+            <div class="title">${tender.tenderTitle}</div>
+
+            <div class="meta">
+              <strong>Industry:</strong> ${tender.industryField}
+            </div>
+
+            <div class="meta">
+              <strong>Category:</strong> ${tender.category}
+            </div>
+
+            <div class="meta">
+              <strong>Published:</strong> ${tender.publishedDate}
+            </div>
+
+            <div class="meta">
+              <strong>Closing Date:</strong> ${tender.closingDate}
+            </div>
+
+            <div class="meta">
+              <strong>Row:</strong> ${tender.row_number}
+            </div>
+
+            <div class="meta">
+              <a href="${tender.tenderUrl}" target="_blank">
+                View Tender
+              </a>
+            </div>
+          `;
+
+          tendersContainer.appendChild(tenderCard);
+        });
+
+      } catch (error) {
+        console.error(error);
+
+        document.getElementById("loading").innerHTML =
+          "Error loading tenders.";
+      }
+    }
+
+    fetchTenders();
+  </script>
+
+</body>
+</html>
